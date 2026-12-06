@@ -41,6 +41,7 @@ def run_loop(
                 result.evidence_used,
                 result.human_approved,
                 tuple(history),
+                requires_review=result.requires_review,
             )
 
     return RunResult(
@@ -50,4 +51,5 @@ def run_loop(
         tuple(e.evidence_id for e in evidence),
         False,
         tuple(history),
+        requires_review=result.requires_review,
     )
