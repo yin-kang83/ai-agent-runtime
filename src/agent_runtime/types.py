@@ -74,9 +74,17 @@ class RuntimePolicy:
 
 @dataclass(frozen=True)
 class RunResult:
+    """单轮运行结果。
+
+    requires_review：verifier 决策要求的人工复核信号（来自 Decision.requires_review）。
+    True 表示决策本身要求复核；status 为 needs_human 而 requires_review 为 False 时，
+    说明 needs_human 来自其它原因（如策略要求人工批准）。
+    """
+
     status: Status
     rounds: int
     reasons: tuple[str, ...] = ()
     evidence_used: tuple[str, ...] = ()
     human_approved: bool = False
     history: tuple[dict, ...] = field(default_factory=tuple)
+    requires_review: bool = False
