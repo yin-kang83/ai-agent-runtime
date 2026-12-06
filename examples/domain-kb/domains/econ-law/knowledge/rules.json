@@ -1,0 +1,12 @@
+{
+  "_note": "仓库内置的合成示例数据：仅用于让 legal_dry_run.py 开箱可跑，不是真实法条，未经核实。",
+  "rules": [
+    {
+      "id": "LAW-001",
+      "statement": "【示例数据·未经核实】民法调整平等主体之间的人身关系和财产关系。",
+      "source_refs": ["[示例占位：非核实来源]"],
+      "effective_date": "2021-01-01",
+      "status": "pending_review"
+    }
+  ]
+}
