@@ -28,8 +28,42 @@ class RuleView:
     status: str
 
 
+#: 仓库内置的示例规则库（合成数据，不是真实法条/税规）
+BUNDLED_LEGAL_ROOT = Path(__file__).resolve().parent / "domain-kb"
+
+
 def _load_json(path: Path):
+    if not path.is_file():
+        raise FileNotFoundError(f"规则文件不存在：{path}")
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+def legal_root_candidates(explicit: str | None) -> list[Path]:
+    """规则库查找顺序：显式指定 → 当前目录 → 上一级目录 → 仓库内置示例。"""
+    if explicit:
+        return [Path(explicit).expanduser()]
+    cwd = Path.cwd()
+    return [cwd / "domain-kb", cwd.parent / "domain-kb", BUNDLED_LEGAL_ROOT]
+
+
+def resolve_legal_root(explicit: str | None = None) -> Path:
+    """定位 domain-kb 规则库。
+
+    此前 --legal-root 默认写死 "domain-kb"，而 domain-kb 是另一个仓库：
+    本仓既没有该目录也没有 submodule，文档里的 4 条命令全部 FileNotFoundError。
+    现在找不到时给出可操作的报错，而不是在读 JSON 时抛出裸的 FileNotFoundError。
+    """
+    candidates = legal_root_candidates(explicit)
+    for candidate in candidates:
+        if candidate.is_dir():
+            return candidate
+    tried = "\n".join(f"  - {c}" for c in candidates)
+    raise SystemExit(
+        "找不到法律规则库（domain-kb）。已尝试：\n"
+        f"{tried}\n"
+        "请用 --legal-root 指定规则库目录；"
+        "或直接使用仓库内置示例数据 examples/domain-kb"
+    )
 
 
 def load_rule(legal_root: Path, domain: str, rule_id: str) -> RuleView:
@@ -113,14 +147,18 @@ def run_dry(rule: RuleView, human: str = "approve") -> dict:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="domain-kb + runtime 端到端干跑")
-    ap.add_argument("--legal-root", default="domain-kb")
+    ap.add_argument(
+        "--legal-root", default="",
+        help="domain-kb 规则库目录（默认依次查找 当前目录/上级目录/仓库内置示例）",
+    )
+
     ap.add_argument("--domain", choices=["econ-law", "tax-law"], default="econ-law")
     ap.add_argument("--rule-id", default="LAW-001")
     ap.add_argument("--human", choices=["approve", "deny", "none"], default="approve")
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args()
 
-    rule = load_rule(Path(args.legal_root), args.domain, args.rule_id)
+    rule = load_rule(resolve_legal_root(args.legal_root), args.domain, args.rule_id)
     out = run_dry(rule, args.human)
     if args.json:
         print(json.dumps(out, ensure_ascii=False, indent=2))

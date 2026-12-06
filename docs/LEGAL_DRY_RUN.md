@@ -38,4 +38,14 @@ domain-kb/domains/econ-law/knowledge/rules.json
 domain-kb/domains/tax-law/tax_rules/cards.json
 ```
 
+规则库按以下顺序查找（第一个存在的目录胜出）：
+
+```text
+1. --legal-root 显式指定
+2. 当前目录/domain-kb
+3. 上一级目录/domain-kb
+4. 仓库内置 examples/domain-kb（合成示例数据，未经核实）
+```
+
 规则变了，干跑会自动读新数据；不需要改 runtime。
+找不到规则库时会直接列出已尝试的路径并给出可操作提示，而不是抛裸的 FileNotFoundError。
