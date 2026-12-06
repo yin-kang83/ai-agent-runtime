@@ -25,7 +25,11 @@ class EvidenceVerifier:
     def verify(self, claim: Claim, evidence: tuple[Evidence, ...]) -> Decision:
         claim_errors = claim.validate()
         if claim_errors:
-            if any("substance 未批准" in e for e in claim_errors):
+            if any("substance 未批准" in e for e in claim_errors) or any(
+                "substance 缺少 substance_basis" in e for e in claim_errors
+            ):
+                # substance 相关的缺口（未批准 / 缺论证基础）-> 转人工复核，
+                # 但缺少论证基础的实质性结论不允许被直接放行。
                 return Decision(Status.NEEDS_HUMAN, tuple(claim_errors), requires_review=True)
             return Decision(Status.REJECTED, tuple(claim_errors))
 

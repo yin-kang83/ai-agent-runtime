@@ -10,6 +10,8 @@ from .types import (
     RunResult,
     RuntimePolicy,
     Status,
+    compute_digest,
+    digest_matches,
 )
 from .verifier import EvidenceVerifier, Verifier
 
@@ -21,6 +23,8 @@ __all__ = [
     "RunResult",
     "RuntimePolicy",
     "Status",
+    "compute_digest",
+    "digest_matches",
     "HumanGate",
     "DenyAllGate",
     "StaticHumanGate",
